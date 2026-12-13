@@ -1,2 +1,11 @@
-# cours-2026-2027
-Supports de cours pour 2026-2027
+# Cours 2026-2027
+
+Ce site regroupe l'ensemble des documents que j'utilise dans mes cours.
+
+## IUT Paris Rives de Seine - Master Marketing Digital et Responsable
+
+- [CM1 - Introduction et Manipulation de données](cm1--manip.html)
+  - [TD1 - Manipulation de données](td1--manip.html)
+  - [Travail à la maison](tm--Rmarkdown.html)
+- [CM2 - Statistiques Descriptives](cm2--stats.html)
+
