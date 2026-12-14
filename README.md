@@ -11,4 +11,6 @@ Ce site regroupe l'ensemble des documents que j'utilise dans mes cours.
     - [**Correction**](td1--correction.html)
   - [Travail à la maison](tm--Rmarkdown.html)
 - [CM2 - Statistiques Descriptives](cm2--stats.html)
+  - [TD2 - Statistiques Descriptives](td2--stats.html)
+<!-- - [CM3 - Statistique inférentielle](cm3--stat-inf.html) -->
 
