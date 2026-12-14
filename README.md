@@ -8,6 +8,7 @@ Ce site regroupe l'ensemble des documents que j'utilise dans mes cours.
   - [TD1 - Manipulation de données](td1--manip.html)
     - [Fichier `WGI.csv`](WGI.csv)
     - [Fichier `country_continent.csv`](country_continent.csv)
+    - [**Correction**](td1--correction.html)
   - [Travail à la maison](tm--Rmarkdown.html)
 - [CM2 - Statistiques Descriptives](cm2--stats.html)
 
