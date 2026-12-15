@@ -1,0 +1,190 @@
+---
+title: 'Analyse et exploitation des données '
+author: "FX JOLLOIS - Master Marketing Digital et Responsable"
+subtitle: "TD 1 - Correction"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(kableExtra)
+```
+
+
+## Librairie et données
+
+```{r debut}
+# Chargement de la librairie tidyverse
+library(tidyverse)
+
+# Importation des données
+wgi = read_csv("WGI.csv")
+
+# Importation du deuxième fichier
+continent = read_csv("country_continent.csv")
+
+# Transformation en format LONG
+wgi_long = wgi %>%
+  # cols : indique les colonnes à prendre, ici le "!" indique que ce sont celles qu'on ne veut pas
+  # names_to : nom de la colonne comprenant le nom des variables (ici les années précédées de "Y")
+  # values_to : nom de la colonne contenant les valeurs donc
+  pivot_longer(
+    cols = !c(Country, Serie),
+    names_to = "Year",
+    values_to = "Value"
+  )
+```
+
+## Réponses
+
+Dans la suite, chaque résultat est stocké dans une nouvelle variable. 
+
+### Question 1
+Donner la liste des continents (vous remarquerez que certains pays sont à la fois en Europe et en Asie)
+```{r}
+res1 = wgi %>%
+  inner_join(continent, join_by(Country)) %>%
+  select(Continent) %>%
+  distinct()
+```
+
+```{r, echo=FALSE}
+res1 %>%
+  kbl(digits = 2) %>% kable_styling(full_width = FALSE)
+```
+
+### Question 2
+Combien de pays ont-ils le terme `"The"` dans leur nom ? (regarder la fonction `str_detect()`)
+```{r}
+res2 = wgi %>%
+  select(Country) %>%
+  distinct() %>%
+  filter(str_detect(Country, "The"))
+```
+
+```{r, echo=FALSE}
+res2 %>%
+  kbl(digits = 2) %>% kable_styling(full_width = FALSE)
+```
+
+### Question 3
+Top 5 des pays selon l'application de la loi (*Rule of Law*) en 2016
+```{r}
+res3 = wgi %>%
+  filter(Serie == "Rule of Law") %>%
+  arrange(desc(Y2016)) %>%
+  select(Country, Y2016) %>%
+  head(5)
+```
+
+```{r, echo=FALSE}
+res3 %>%
+  kbl(digits = 2) %>% kable_styling(full_width = FALSE)
+```
+
+### Question 4
+Evolution des indicateurs de la France sur la période analysée
+```{r}
+res4 = wgi %>%
+  filter(Country == "France") %>%
+  select(-Country)
+```
+
+```{r, echo=FALSE}
+res4 %>%
+  kbl(digits = 2) %>% kable_styling(full_width = FALSE)
+```
+
+### Question 5
+Pour chaque année et pour chaque série, donner le maximum des valeurs (`summarise_all()` permet de faire le même calcul d'agrégat pour toutes les variables - attention aux variables non numériques donc)
+```{r}
+res5 = wgi %>%
+  group_by(Serie) %>%
+  select(-Country) %>%
+  summarise_all(max, na.rm = TRUE)
+```
+
+```{r, echo=FALSE}
+res5 %>%
+  kbl(digits = 2) %>% kable_styling(full_width = FALSE) %>%
+  scroll_box()
+```
+
+### Question 6
+Pour quel pays (nom du pays) y a t'il des données manquantes globalement ? et en quelle quantité ? (trier les pays dans l'ordre décroissant du nombre de valeurs manquantes)
+```{r}
+res6 = wgi_long %>%
+  mutate(absent = is.na(Value)) %>%
+  group_by(Country) %>%
+  summarise(`Données manquantes` = sum(absent)) %>%
+  arrange(desc(`Données manquantes`)) %>%
+  head(10)
+```
+
+```{r, echo=FALSE}
+res6 %>%
+  kbl(digits = 2) %>% kable_styling(full_width = FALSE)
+```
+
+### Question 7
+Quels sont les pays de `wgi` dont nous ne connaissons pas le continent ? Et à l'inverse, quels sont les pays dont nous n'avons pas connaissance des indicateurs ?
+
+:::: {.columns}
+
+::: {.column width="40%"}
+```{r}
+res7a = wgi %>%
+  full_join(continent, join_by(Country)) %>%
+  filter(is.na(Continent)) %>%
+  select(Country) %>%
+  distinct()
+```
+
+```{r, echo=FALSE}
+res7a %>%
+  kbl() %>% kable_styling(full_width = FALSE)
+```
+:::
+
+::: {.column width="60%"}
+```{r}
+res7b = wgi %>%
+  right_join(continent, join_by(Country)) %>%
+  filter(is.na(Serie)) %>%
+  select(Country) %>%
+  distinct() %>%
+  head(10)
+```
+
+```{r, echo=FALSE}
+res7b %>%
+  kbl() %>% kable_styling(full_width = FALSE)
+```
+:::
+
+::::
+
+### Question 8
+On veut par continent en lignes et par série en colonnes les valeurs moyennes des indicateurs pour l'ensemble des pays pour l'année 2016.
+```{r}
+res8 = wgi_long %>%
+  inner_join(continent, join_by(Country)) %>%
+  group_by(Continent, Serie) %>%
+  summarise(moy = mean(Value, na.rm = TRUE), .groups = "drop_last") %>%
+  pivot_wider(names_from = Serie, values_from = moy)
+```
+
+```{r, echo=FALSE}
+res8 %>%
+  kbl(digits = 2) %>% kable_styling(full_width = FALSE)
+```
+
+
+
+
+
+
+
+
+
+
